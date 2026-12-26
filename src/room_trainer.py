@@ -22,6 +22,7 @@ class TileBuffer:
         self.room_id = room_id
         self.buffer_path = Path(buffer_dir) / room_id
         self.buffer_path.mkdir(parents=True, exist_ok=True)
+        self._tile_seq = 0
         
     def add_tile(self, interaction: Dict, tile_type: str = "interaction",
                  training_signal: str = "neutral"):
@@ -33,7 +34,12 @@ class TileBuffer:
             "tile_type": tile_type,
             "training_signal": training_signal
         }
-        tile_file = self.buffer_path / f"tile_{int(datetime.utcnow().timestamp()*1000)}.json"
+        # The millisecond stamp alone is not unique: two tiles added in the
+        # same millisecond would overwrite each other. The sequence number
+        # keeps every tile on disk.
+        self._tile_seq += 1
+        stamp = int(datetime.utcnow().timestamp() * 1000)
+        tile_file = self.buffer_path / f"tile_{stamp}_{self._tile_seq:06d}.json"
         with open(tile_file, "w") as f:
             json.dump(tile, f, indent=2)
         return tile
