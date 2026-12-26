@@ -57,7 +57,11 @@ class EnsignLoader:
         modes = []
         if (room_dir / "lora" / "adapter_config.json").exists():
             modes.append("lora")
-        if list(room_dir.glob("*.gguf")):
+        gguf_models = [
+            path for path in room_dir.glob("*.gguf")
+            if path.name != "interpreter.gguf"
+        ]
+        if gguf_models:
             modes.append("gguf")
         if (room_dir / "interpreter.gguf").exists() or (room_dir / "interpreter.onnx").exists():
             modes.append("interpreter")
